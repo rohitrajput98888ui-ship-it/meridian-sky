@@ -3768,7 +3768,18 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
     fetchWeather();
     updateUI();
     tickTimer = setInterval(updateUI, 1000);
-  } else {
+  } else {    var lastSec = -1;
+    function liveFrameSync() {
+      var nowSec = Math.floor(Date.now() / 1000);
+      if (nowSec !== lastSec) {
+        lastSec = nowSec;
+        try { updateUI(); } catch (e) {}
+      }
+      requestAnimationFrame(liveFrameSync);
+    }
+    requestAnimationFrame(liveFrameSync);
+    document.addEventListener('visibilitychange', function() { if (!document.hidden) updateUI(); });
+                                                        
     setSkyDataVisible(false);
     drawHeaderStars();
   })();
