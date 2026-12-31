@@ -3797,22 +3797,19 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
   };
 
   // 2. Fix Blank 24-Hour Altitude Curve & Force 1-Second Auto-Update Offline
-  window.addEventListener('load', function() {
+      // --- DIRECT OFFLINE 1S LOOP & 24H CURVE FIX ---
     setTimeout(function() {
-      // Auto-select Moon Tracker so 24-Hour Altitude Curve draws immediately
-      const trackerBtns = Array.from(document.querySelectorAll('button, span, a, div'));
-      const moonTrk = trackerBtns.find(el => el.textContent && el.textContent.trim() === 'Tracker');
-      if (moonTrk) moonTrk.click();
-      window.dispatchEvent(new Event('resize'));
-    }, 500);
+      var spans = document.querySelectorAll('span, button, a');
+      for (var i = 0; i < spans.length; i++) {
+        if (spans[i].textContent.trim() === 'Tracker') { spans[i].click(); break; }
+      }
+      try { updateUI(); } catch (e) {}
+    }, 300);
 
-    // Independent 1-second heartbeat timer that NEVER stops offline
     setInterval(function() {
-      try {
-        if (typeof updateUI === 'function') updateUI();
-      } catch (e) {}
+      try { updateUI(); } catch (e) {}
     }, 1000);
-  });
+ 
 })();
 </script>
 
