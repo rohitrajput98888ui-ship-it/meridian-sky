@@ -3773,6 +3773,48 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
     drawHeaderStars();
   }
 })();
+</script><script>
+(function() {
+  // 1. Offline Weather Cache + Error Shield (taaki offline error se code na ruke)
+  const origFetch = window.fetch;
+  window.fetch = async function(...args) {
+    const url = typeof args[0] === 'string' ? args[0] : (args[0] && args[0].url) || '';
+    if (url.includes('open-meteo.com')) {
+      try {
+        const res = await origFetch.apply(this, args);
+        const clone = res.clone();
+        clone.text().then(t => localStorage.setItem('ms_offline_weather', t)).catch(() => {});
+        return res;
+      } catch (err) {
+        const saved = localStorage.getItem('ms_offline_weather');
+        if (saved) {
+          return new Response(saved, { status: 200, headers: { 'Content-Type': 'application/json' } });
+        }
+        return new Response('{"current":{}}', { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+    }
+    return origFetch.apply(this, args);
+  };
+
+  // 2. Fix Blank 24-Hour Altitude Curve & Force 1-Second Auto-Update Offline
+  window.addEventListener('load', function() {
+    setTimeout(function() {
+      // Auto-select Moon Tracker so 24-Hour Altitude Curve draws immediately
+      const trackerBtns = Array.from(document.querySelectorAll('button, span, a, div'));
+      const moonTrk = trackerBtns.find(el => el.textContent && el.textContent.trim() === 'Tracker');
+      if (moonTrk) moonTrk.click();
+      window.dispatchEvent(new Event('resize'));
+    }, 500);
+
+    // Independent 1-second heartbeat timer that NEVER stops offline
+    setInterval(function() {
+      try {
+        if (typeof updateUI === 'function') updateUI();
+      } catch (e) {}
+    }, 1000);
+  });
+})();
 </script>
+
 </body>
 </html>
